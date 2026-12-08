@@ -129,7 +129,7 @@
    restoreFields($('refurbWork'),{work});restoreFields($('refurbCommon'),scope);(scope.rooms||[]).forEach(item=>addRoom(item));$('addRoom').addEventListener('click',()=>addRoom({},true));
   }else host.innerHTML='';notifyHeight();
  }
- function collect(){const contact={name:$('customer_name').value,email:$('customer_email').value,phone:$('customer_phone').value,address:$('property_address').value,postcode:$('property_postcode').value};const details={schema_version:1,attribution:window.ATDAttribution||{source:'direct'},request_type:requestType(),service_key:schema.resolveService($('service').value)?.key||'',service_variant:schema.resolveService($('service').value)?.label||'',scope:captureScope(),property:{address:contact.address.trim(),postcode:contact.postcode.trim().toUpperCase(),property_type:$('property_type').value,occupancy:$('occupancy').value,access:$('access').value.trim(),parking:$('parking').value.trim()},preferences:{preferred_date:$('preferred_date').value,timing:$('timing').value.trim(),materials:$('materials').value,budget:$('budget').value.trim(),discount_requested:$('labour_offer').checked},notes:$('project_notes').value.trim()};return {contact,details};}
+ function collect(){const contact={name:$('customer_name').value,email:$('customer_email').value,phone:$('customer_phone').value,address:$('property_address').value,postcode:$('property_postcode').value};const details={schema_version:1,attribution:window.ATDAttribution||{source:'direct'},request_type:requestType(),service_key:schema.resolveService($('service').value)?.key||'',service_variant:schema.resolveService($('service').value)?.label||'',scope:captureScope(),property:{address:contact.address.trim(),postcode:contact.postcode.trim().toUpperCase(),property_type:$('property_type').value,occupancy:$('occupancy').value,access:$('access').value.trim(),parking:$('parking').value.trim()},preferences:{preferred_date:$('preferred_date').value,timing:$('timing').value.trim(),materials:$('materials').value,budget:$('budget').value.trim(),discount_requested:$('labour_offer').checked},notes:[$('project_notes').value.trim(), projectReference].filter(Boolean).join('\n\n')};return {contact,details};}
  function showError(message){$('formError').textContent=message;$('formError').classList.remove('hidden');$('formError').focus();$('formError').scrollIntoView({block:'center',behavior:'auto'});notifyHeight();}
  function clearErrors(){ $('formError').classList.add('hidden');document.querySelectorAll('[aria-invalid=true]').forEach(el=>el.removeAttribute('aria-invalid')); }
  function nativeValid(step){const controls=[...steps[step].querySelectorAll('input,select,textarea')];const invalid=controls.find(el=>!el.checkValidity());if(invalid){revealControl(invalid);if(currentStep!==step)showStep(step);invalid.setAttribute('aria-invalid','true');invalid.reportValidity();return false;}return true;}
@@ -194,6 +194,14 @@
    catch(error){text.textContent=error.message||'The link could not be confirmed. It may have expired. Please contact ATD.';button.disabled=false;button.textContent='Try confirmation again';}finally{notifyHeight();}});notifyHeight();
  }
  const params=new URLSearchParams(window.location.search);
+ const projectLabels=new Map([
+  ['coral-room','Interior decorating in Crouch End'],
+  ['yellow-door','Exterior decorating in Stamford Hill'],
+  ['vinyl-wallpaper-corridor','Vinyl wallpaper in a corridor']
+ ]);
+ const referredProject=projectLabels.get(params.get('project'));
+ const projectReference=referredProject?'ATD project reference: '+referredProject:'';
+
  if(params.get('embed')==='1')document.body.classList.add('embedded');
  const requestedService=schema.resolveService(params.get('service'));if(requestedService&&(requestedService.key!=='project-discussion'||requestType()==='appointment')){$('service').value=requestedService.ui;const chosen=document.querySelector('[data-service-choice][value="'+requestedService.ui+'"]');if(chosen)chosen.checked=true;renderService();}
  if(params.get('verify'))showVerification(params.get('verify'));

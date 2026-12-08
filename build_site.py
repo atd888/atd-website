@@ -4,7 +4,7 @@ from urllib.parse import quote
 import json
 from seo_helpers import metadata_html, structured_data, write_seo_files, PAGE_SEO, PUBLIC_ROUTES, indexing_enabled
 from publish_client_settings import prepare_public_client_settings
-from project_stories import project_story_html
+from project_stories import featured_project_enquiries, project_story_html
 from local_areas import AREA_PAGES, area_content
 from project_pages import PROJECT_PAGES, project_content
 from service_evidence import service_evidence_html
@@ -193,6 +193,7 @@ for s in services:
  shell(s['name']+' in North London',s['intro'],body,'/'+s['slug']+'/')
 
 gallery='<section class="page-intro wrap"><p class="kicker">REAL ATD PROJECTS</p><h1>Gallery.<br><em>Find your inspiration.</em></h1><p class="lead">A closer look at our work: rooms refreshed, exteriors renewed and the preparation behind the finish. Browse the categories or <a href="#project-stories">explore '+str(len(STORIES))+' project stories</a>, from decorating details to larger refurbishments.</p></section><section class="wrap gallery-section" id="project-photos"><div class="gallery-filters" role="group" aria-label="Filter project photos">'+''.join(f'<button type="button" data-filter="{f}" aria-pressed="{"true" if f=="all" else "false"}">{n}</button>' for f,n in [('all','All work'),('finished','Finished work'),('interiors','Interiors'),('exteriors','Exteriors'),('wallpaper','Wallpapering'),('bathroom','Bathrooms'),('progress','Preparation & progress')])+'</div><div class="gallery-results-row"><p id="gallery-status" class="gallery-count" role="status" aria-live="polite">'+str(len(PHOTOS))+' project photos</p><a id="gallery-enquiry-link" class="text-link" href="/enquiry/booking.html">Discuss your project ↗</a></div><p class="gallery-swipe-hint">Swipe to browse · Tap a photo to enlarge</p><div class="gallery" tabindex="0" role="region" aria-label="Finished project photos">'
+gallery = gallery.replace('<section class="wrap gallery-section"', featured_project_enquiries(STORIES) + '<section class="wrap gallery-section"', 1)
 progress_section=False
 for p in PHOTOS:
  if p.get('group')=='progress' and not progress_section:
