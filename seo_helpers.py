@@ -59,13 +59,13 @@ PAGE_SEO = {
     },
     '/about/': {
         'title': 'About Our North London Decorating Business',
-        'description': 'Meet Landi and ATD North London Painters. Learn how we approach preparation, written quotations and decorating and refurbishment projects in your home.',
+        'description': 'Meet ATD North London Painters. Learn how we approach preparation, written quotations and decorating and refurbishment projects in your home.',
         'label': 'About ATD',
         'image_slug': 'entrance',
     },
     '/contact/': {
         'title': 'Request a Painting or Refurbishment Quote',
-        'description': 'Contact ATD about painting, wallpapering or refurbishment work in North London. Start a quote request, call Landi or send project photos on WhatsApp.',
+        'description': 'Contact ATD about painting, wallpapering or refurbishment work in North London. Start a quote request, call ATD or send project photos on WhatsApp.',
         'label': 'Contact ATD',
         'image_slug': 'exterior',
     },
