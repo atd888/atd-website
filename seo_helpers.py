@@ -17,7 +17,7 @@ SETTINGS_PATH = ROOT / 'seo-settings.json'
 PAGE_SEO = {
     '/': {
         'title': 'Painters & Decorators in North London | Free Quotes',
-        'description': 'Hornsey N8-based painters and decorators serving North London. Interior and exterior painting, wallpapering and refurbishments. See real work. Get a free quote.',
+        'description': 'See before and after photos of our North London painting and decorating work. Send ATD your postcode and photos for a free written quote from our Hornsey team.',
         'label': 'Home',
         'image_slug': 'exterior',
     },
@@ -28,8 +28,8 @@ PAGE_SEO = {
         'image_slug': 'living-room',
     },
     '/wallpapering/': {
-        'title': 'Wallpaper Hanging in North London',
-        'description': 'Wallpaper hanging for feature walls and complete rooms in Hornsey and nearby North London. Discuss your chosen paper, wall preparation and a free quote.',
+        'title': 'Wallpapering in North London | Wallpaper Hanging',
+        'description': 'Need a wallpaper hanger in North London? Send a photo of the wall, its dimensions and your chosen pattern for a free quote covering preparation and hanging.',
         'label': 'Wallpapering',
         'image_slug': 'wallpaper',
     },
