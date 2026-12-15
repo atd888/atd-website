@@ -1,0 +1,49 @@
+name: ATD public site and enquiry health
+on:
+  schedule:
+    - cron: '43 7 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atd-health.yml']
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check ATD sitemap, pages, quote form and Supabase preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin=https://atdnorthlondon.co.uk
+          api=https://ujopvetvzfxgcxrphonx.supabase.co/functions/v1/submit-booking-request
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          get() { curl --proto '=https' --max-time 20 --retry 2 -fsS "$@"; }
+          get "$origin/sitemap.xml" -o "$tmp/map"
+          python3 - "$tmp/map" <<'PY'
+          from xml.etree import ElementTree as ET
+          import sys, re, urllib.request, concurrent.futures
+          urls=[n.text for n in ET.parse(sys.argv[1]).findall('.//{*}loc')]
+          assert len(set(urls))==len(urls)>=31
+          def check(url):
+              assert re.fullmatch('https://atdnorthlondon[.]co[.]uk/[a-z0-9/-]*',url)
+              with urllib.request.urlopen(url,timeout=20) as response:
+                  page=response.read().decode()
+                  assert response.status==200 and response.url==url, url
+                  assert f'rel="canonical" href="{url}"' in page and 'content="index,follow"' in page, url
+                  assert '<h1' in page and '/enquiry/booking.html' in page, url
+          with concurrent.futures.ThreadPoolExecutor(3) as pool:
+              list(pool.map(check,urls))
+          print(len(urls),'ATD pages passed')
+          PY
+          get "$origin/enquiry/booking.html" -o "$tmp/page"
+          grep -q 'id="bookingForm"' "$tmp/page"
+          get "$origin/enquiry/client-config.js" -o "$tmp/config"
+          grep -Fq "$api" "$tmp/config"
+          grep -Eq '"submissionEnabled": *true' "$tmp/config"
+          get -X OPTIONS -H "Origin: $origin" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: apikey,content-type" -D "$tmp/headers" -o /dev/null "$api"
+          grep -Fiq "access-control-allow-origin: $origin" "$tmp/headers"
+          grep -Ei 'access-control-allow-methods: .*POST' "$tmp/headers"
+          echo "ATD enquiry configuration and Supabase preflight passed"
