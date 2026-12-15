@@ -518,6 +518,9 @@ body[data-page="home"] .hero-actions .button { justify-content: center; min-heig
 }
 .hero-credentials .hero-rating { margin: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
 body[data-page="home"] .hero-visual {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   min-height: 0;
   height: auto;
@@ -546,4 +549,11 @@ body[data-page="home"] .photo-note {
 }
 @media (max-width: 460px) {
   body[data-page="home"] .hero-copy .hero-actions { display: grid; }
+}
+
+/* Keep all header controls on screen between phone and tablet layouts. */
+@media (min-width:651px) and (max-width:800px) {
+  .header .nav-phone { display:none }
+  .header .nav-phone + .button.nav-quote { margin-left:auto; gap:10px; padding-inline:14px }
+  .header .mobile-toggle { flex:none }
 }
