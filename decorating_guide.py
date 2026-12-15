@@ -4,8 +4,8 @@ from urllib.parse import quote
 GUIDE_ROUTE = '/guides/painting-decorating-quote/'
 GUIDE_PAGES = {
     GUIDE_ROUTE: {
-        'title': 'Painting & Decorating Quotes in North London: A Guide',
-        'description': 'Plan your decorating quote in Hornsey and North London. Understand preparation, paint, access and what to compare, with real ATD project examples.',
+        'title': 'Painting and Decorating Quotes | London Checklist',
+        'description': 'Compare painting and decorating quotes line by line. Check wall repairs, coats, materials and access, then use our example brief to request a written quote.',
         'label': 'Decorating quote guide',
         'image_slug': 'coral-living-room-photo',
     }
@@ -29,8 +29,8 @@ def guide_content(button, image, faq):
              'I can send photographs of the whole space and any damaged areas.')
     whatsapp = 'https://wa.me/447557954457?text=' + quote(brief, safe='')
     out = '''<section class="page-intro wrap guide-intro"><p class="kicker">PLANNING YOUR PROJECT · HORNSEY &amp; NORTH LONDON</p>
-<h1>Your decorating quote.<br><em>Know what to include.</em></h1>
-<p class="lead">Before asking how much painting and decorating will cost, decide what needs painting and what condition it is in. Two similar-sized rooms can need very different amounts of preparation.</p>
+<h1>Painting and decorating quotes.<br><em>What to include.</em></h1>
+<p class="lead">Start with a list of surfaces. A quote for bedroom walls can leave out the ceiling, skirting, window frame and both sides of the door. Ask each decorator to price the same list and specify who supplies the paint.</p>
 <p>ATD is based in Hornsey N8. This guide explains what to send us, what affects your quotation and how to compare the work included. We quote for your property; this is not a fixed price list or a day-rate estimate.</p>
 <div class="service-enquiry-actions">''' + button('Request a decorating quote', '/enquiry/booking.html?service=painting-decorating') + '''<a class="text-link" href="#quote-checklist">Start with the checklist ↓</a></div>
 </section><nav class="wrap guide-contents" aria-label="In this guide"><strong>In this guide</strong>
