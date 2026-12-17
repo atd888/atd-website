@@ -141,7 +141,13 @@
   return true;
  }
  const stepLabels=['Choose project','Work needed','Your details','Check & send'];
+ // Reuse one field so the final check and the submitted note cannot diverge.
+ const noteField=$('project_notes').closest('.field');
+ const noteHome=document.createComment('Notes');
+ noteField.before(noteHome);
  function showStep(step){
+  if(step===3)$('reviewScope').after(noteField);
+  else noteHome.after(noteField);
   currentStep=step;furthestStep=Math.max(furthestStep,step);steps.forEach((el,i)=>el.classList.toggle('hidden',i!==step));
   document.querySelectorAll('.steps li').forEach((el,i)=>{el.classList.toggle('is-complete',i<step);if(i===step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');el.querySelector('button').disabled=i>furthestStep;});
   $('backBtn').classList.toggle('hidden',step===0);$('nextBtn').classList.toggle('hidden',step===3);$('submitBtn').classList.toggle('hidden',step!==3);
@@ -160,7 +166,7 @@
  function renderReview(){
   const {contact,details}=collect();$('reviewContact').textContent=`${contact.name.trim()}\n${contact.email.trim()}\n${contact.phone.trim()}\n${contact.address.trim()}\n${contact.postcode.trim().toUpperCase()}`;
   const host=$('reviewScope');host.replaceChildren();
-  schema.summary(details).replace('ATD PROJECT SPEC v1\nRequest: Quotation','Project overview').split(/\n\s*\n/).filter(Boolean).forEach(text=>{const card=document.createElement('section');card.className='review-block';text.split('\n').forEach((line,i)=>{const row=document.createElement(i===0?'h4':'p');row.textContent=line;card.append(row);});host.append(card);});
+  schema.summary({...details,notes:projectReference}).replace('ATD PROJECT SPEC v1\nRequest: Quotation','Project overview').split(/\n\s*\n/).filter(Boolean).forEach(text=>{const card=document.createElement('section');card.className='review-block';text.split('\n').forEach((line,i)=>{const row=document.createElement(i===0?'h4':'p');row.textContent=line;card.append(row);});host.append(card);});
  }
  $('nextBtn').addEventListener('click',()=>{if(sending||saved)return;if(validateStep(currentStep))showStep(Math.min(3,currentStep+1));});$('backBtn').addEventListener('click',()=>{if(sending||saved)return;clearErrors();showStep(Math.max(0,currentStep-1));});
  $('service').addEventListener('change',()=>{clearErrors();renderService();});document.querySelectorAll('[data-service-choice]').forEach(radio=>radio.addEventListener('change',()=>{$('service').value=radio.value;clearErrors();renderService();}));$('property_type').addEventListener('change',()=>{propertyTypeTouched=true;});
@@ -170,9 +176,14 @@
  $('bookingForm').addEventListener('submit',async event=>{
   event.preventDefault();if(sending||saved)return;if(currentStep<3){if(validateStep(currentStep))showStep(currentStep+1);return;}
   for(let step=0;step<3;step++){if(!validateStep(step)){showStep(step);return;}}
-  const {contact,details}=collect();let payload;try{payload=schema.toPayload(contact,details,$('website').value);}catch(error){showError(error.message);return;}
+  const {contact,details}=collect();let payload;try{payload=schema.toPayload(contact,details,$('website').value);
+   // Keep the note visible even when the service needs a shortened summary.
+   if(details.notes && schema.summary(details).length>3000){
+    const end='\n[Summary shortened. See full questionnaire.]\nAdditional notes: '+details.notes;
+    payload.job_description=schema.summary({...details,notes:''}).slice(0,Math.max(0,3000-end.length)).replace(/[\uD800-\uDBFF]$/,'')+end;
+   }}catch(error){showError(error.message);return;}
   if(!ready()){showError('Preview only: no enquiry or verification email has been sent. You can review the form here, or contact ATD on 07557 954457.');return;}
-  sending=true;$('submitBtn').disabled=true;$('submitBtn').textContent='Sending enquiry…';clearErrors();
+  sending=true;$('project_notes').readOnly=true;$('submitBtn').disabled=true;$('submitBtn').textContent='Sending enquiry…';clearErrors();
   try{
    const data=await callFunction(payload);
    if(!data.ok||typeof data.verification_required!=='boolean'||!data.request_id){if(data.ok)saved=true;throw new Error('The service did not confirm that your enquiry was saved. Please contact ATD before submitting again.');}
@@ -185,7 +196,7 @@
    status.append(heading,text,reference);const photos=document.createElement('a');photos.href='https://wa.me/447557954457?text='+encodeURIComponent('Hello ATD, I would like to send project photos for enquiry '+data.request_id+'.');photos.target='_blank';photos.rel='noopener noreferrer';photos.textContent='Send project photos separately on WhatsApp ↗';status.appendChild(photos);status.classList.remove('hidden');status.scrollIntoView({block:'center'});$('submitBtn').textContent=data.verification_required?'Enquiry saved — awaiting confirmation':'Enquiry received';
    if(data.verification_required===false&&/^[a-f0-9]{64}$/i.test(data.tracking_token||'')){const trackingUrl=new URL(window.location.href);trackingUrl.search='';trackingUrl.hash='';trackingUrl.searchParams.set('token',data.tracking_token);const link=document.createElement('a');link.href=trackingUrl.toString();link.className='button secondary';link.textContent='Save your private enquiry-status link';status.appendChild(link);window.dispatchEvent(new CustomEvent('atd:enquiry-saved',{detail:{token:data.tracking_token}}));}$('backBtn').disabled=true;
   }catch(error){showError(error.message||'The request could not be completed. Your form details are still here.');}
-  finally{sending=false;$('submitBtn').disabled=saved;if(!saved)$('submitBtn').textContent='Send quote request ↗';notifyHeight();}
+  finally{sending=false;$('project_notes').readOnly=saved;$('submitBtn').disabled=saved;if(!saved)$('submitBtn').textContent='Send quote request ↗';notifyHeight();}
  });
  async function showVerification(token){$('enquiryPanel').classList.add('hidden');$('verificationPanel').classList.remove('hidden');$('verificationTitle').textContent='Confirm your email';const host=$('verificationStatus');host.replaceChildren();if(!/^[A-Za-z0-9_-]{32,256}$/.test(token)){host.textContent='This confirmation link does not look valid. Please contact ATD for help.';return;}
   if(!ready()){host.textContent='This is a preview. Email confirmation is not enabled here and no request has been verified.';return;}
