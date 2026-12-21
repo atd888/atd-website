@@ -189,6 +189,10 @@ home += f"""<section class="wrap home-enquiry" aria-labelledby="home-enquiry-tit
     <a class="text-link" href="tel:+447557954457">Call 07557 954457</a>
   </div>
 </section>"""
+import trades
+home+=trades.links()
+for url,meta in trades.pages.items():
+ shell(meta['title'],meta['description'],trades.body(url.strip('/'),button)+trades.links(),url)
 home+='<section class="approach"><div class="wrap approach-grid"><div class="approach-image">'+image('hallway')+'<span class="image-caption">The little details make the whole difference.</span></div><div><p class="kicker">A GOOD FINISH STARTS LONG BEFORE THE PAINT</p><h2>Care in the prep.<br><em>Character in the finish.</em></h2><p class="lead">Your home deserves attention at every stage.</p><p>We talk through the work, protect the space around it and agree the preparation before we begin. Because a finish should look good up close, too.</p><ul class="check-list"><li>Fully insured, with 8+ years’ experience</li><li>Work and materials agreed in a written quotation</li><li>Preparation planned around the surfaces</li><li>Practical arrangements for your home</li><li>A final walkthrough of the agreed work</li></ul>'+button('Meet ATD','/about/','outline')+'</div></div></section>'
 home+='<section class="colour-story section"><div class="wrap"><div class="section-heading"><div><p class="kicker">A LITTLE COLOUR. A WHOLE NEW FEELING.</p><h2>Colour changes<br><em>everything.</em></h2></div><p>Warm and welcoming. Calm and collected.<br>Find your inspiration in our real projects.</p></div><div class="colour-projects">'
 for slug,label in [('coral-living-room-photo','Warmth, from wall to wall.'),('sage-front-door-photo','A softer shade of welcome.'),('blue-front-door-photo','Make a bold first impression.'),('entrance','A brighter way home.')]:

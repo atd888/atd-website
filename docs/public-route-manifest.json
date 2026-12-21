@@ -34,7 +34,10 @@
     "/projects/e17-kitchen/",
     "/guides/painting-decorating-quote/",
     "/exterior-painting/",
-    "/commercial-decorating/"
+    "/commercial-decorating/",
+    "/carpentry/",
+    "/tiling/",
+    "/house-extensions/"
   ],
   "urls": [
     "https://atdnorthlondon.co.uk/",
@@ -68,6 +71,9 @@
     "https://atdnorthlondon.co.uk/projects/e17-kitchen/",
     "https://atdnorthlondon.co.uk/guides/painting-decorating-quote/",
     "https://atdnorthlondon.co.uk/exterior-painting/",
-    "https://atdnorthlondon.co.uk/commercial-decorating/"
+    "https://atdnorthlondon.co.uk/commercial-decorating/",
+    "https://atdnorthlondon.co.uk/carpentry/",
+    "https://atdnorthlondon.co.uk/tiling/",
+    "https://atdnorthlondon.co.uk/house-extensions/"
   ]
 }
