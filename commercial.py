@@ -3,7 +3,7 @@ from project_pages import figure
 ROUTE='/commercial-decorating/'
 META=dict(title='Commercial Decorators & Landlord Refurbishments London',label='Commercial decorating',description='Request a fixed quote for commercial decorating, rental property repairs and refurbishment in London. Based in Hornsey, ATD prices labour only or full supply.',image_slug='living-room')
 def commercial(button):
- brief='Hello ATD, please quote for a property in London.\\nPostcode: \\nRooms and work needed: \\nOccupied or vacant: \\nAccess and handover date: \\nMaterials supplied by: '
+ brief='Hello ATD, please quote for a property in London.\nPostcode: \nRooms and work needed: \nOccupied or vacant: \nAccess and handover date: \nMaterials supplied by: '
  wa='https://wa.me/447557954457?text='+quote(brief)
  return f"""<section class="page-intro wrap"><p class="kicker">HORNSEY N8 · ACROSS LONDON</p>
 <h1>Commercial decorating<br><em>and landlord refurbishments.</em></h1>
