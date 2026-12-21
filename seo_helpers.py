@@ -78,6 +78,8 @@ PAGE_SEO.update(AREA_PAGES)
 PAGE_SEO.update(PROJECT_PAGES)
 PAGE_SEO.update(GUIDE_PAGES)
 PAGE_SEO[EXTERIOR_ROUTE] = EXTERIOR_META
+from commercial import ROUTE, META
+PAGE_SEO[ROUTE]=META
 PUBLIC_ROUTES = tuple(PAGE_SEO)
 SERVICE_ROUTES = (
     '/painting-decorating/', '/exterior-painting/', '/wallpapering/',
