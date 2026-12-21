@@ -557,3 +557,14 @@ body[data-page="home"] .photo-note {
   .header .nav-phone + .button.nav-quote { margin-left:auto; gap:10px; padding-inline:14px }
   .header .mobile-toggle { flex:none }
 }
+
+/* Keep long trade names and navigation within compact phone widths. */
+@media (max-width: 375px) {
+  .page-intro h1, .service-hero h1 { font-size: 10vw; overflow-wrap: anywhere; }
+  .service-hero > * { min-width: 0; }
+}
+@media (max-width: 319px) {
+  .header .nav { gap: 8px; }
+  .header .brand-name { max-width: 86px; font-size: 11px; white-space: normal; }
+  .header .brand { min-width: 0; gap: 6px; }
+}
