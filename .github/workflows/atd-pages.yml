@@ -1,0 +1,55 @@
+name: Build and publish ATD
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atd-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Generate every ATD page and verify links and images
+        run: sh publish.sh
+      - name: Verify domain, public enquiry settings and attribution
+        run: |
+          set -eu
+          grep -Fxq 'atdnorthlondon.co.uk' docs/CNAME
+          grep -Fq 'id="bookingForm"' docs/enquiry/booking.html
+          grep -Eq '"submissionEnabled": *true' docs/enquiry/client-config.js
+          grep -Fq 'ujopvetvzfxgcxrphonx.supabase.co/functions/v1/submit-booking-request' docs/enquiry/client-config.js
+          node --check docs/app.js
+          node --test source-attribution.test.cjs
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: docs
+          retention-days: 1
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish verified pages
+        id: deployment
+        uses: actions/deploy-pages@v4
