@@ -1,7 +1,7 @@
 name: ATD public site and enquiry health
 on:
   schedule:
-    - cron: '43 7 * * *'
+    - cron: '43 1,7,13,19 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -21,6 +21,13 @@ jobs:
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
           get() { curl --proto '=https' --max-time 20 --retry 2 -fsS "$@"; }
+          # Successful read of protection metadata only. Never request client records.
+          get "$origin/enquiry/client-config.js" -o "$tmp/config"
+          grep -oE 'sb_publishable_[A-Za-z0-9_-]+' "$tmp/config" | head -1 | sed 's/^/apikey: /' > "$tmp/header"
+          test -s "$tmp/header"
+          get -H "@$tmp/header" -o "$tmp/health" "${api%/functions/*}/rest/v1/rpc/atd_enquiry_health"
+          grep -qx true "$tmp/health" || { echo "::error::ATD privacy check failed"; exit 1; }
+          echo "ATD database and booking protections verified"
           get "$origin/sitemap.xml" -o "$tmp/map"
           python3 - "$tmp/map" <<'PY'
           from xml.etree import ElementTree as ET
@@ -40,7 +47,6 @@ jobs:
           PY
           get "$origin/enquiry/booking.html" -o "$tmp/page"
           grep -q 'id="bookingForm"' "$tmp/page"
-          get "$origin/enquiry/client-config.js" -o "$tmp/config"
           grep -Fq "$api" "$tmp/config"
           grep -Eq '"submissionEnabled": *true' "$tmp/config"
           get -X OPTIONS -H "Origin: $origin" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: apikey,content-type" -D "$tmp/headers" -o /dev/null "$api"
